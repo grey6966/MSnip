@@ -320,9 +320,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMe
         let primaryH = NSScreen.screens.first?.frame.height ?? 0
         let frontPID = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let selfSnap = RegionAXPreindexer.captureSelfWindows(primaryScreenHeight: primaryH)
+        let autoSnapWindows = config.autoSnapWindowEnabled
+        let autoSnapControls = config.autoSnapControlEnabled
         Task { @MainActor [weak self] in
             async let detectorTask = Task.detached(priority: .userInitiated) {
-                RegionDetector.captureBeforeOverlay(primaryScreenHeight: primaryH, frontmostPID: frontPID, selfWindows: selfSnap)
+                RegionDetector.captureBeforeOverlay(
+                    primaryScreenHeight: primaryH,
+                    frontmostPID: frontPID,
+                    selfWindows: selfSnap,
+                    preindexControls: autoSnapControls
+                )
             }.value
             async let snapshotsTask = ScreenCapturer.captureAllScreens()
             let (regionDetector, snapshots) = await (detectorTask, snapshotsTask)
@@ -381,7 +388,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMe
                 lineWidth: self.config.defaultLineWidth,
                 colorCopyFormat: self.config.colorCopyFormat,
                 showShortcutTips: self.config.showShortcutTips,
-                autoSnapEnabled: self.config.autoSnapEnabled,
+                autoSnapWindowsEnabled: autoSnapWindows,
+                autoSnapControlsEnabled: autoSnapControls,
                 textCapsule: self.config.defaultTextCapsule,
                 pinHint: pinCombo?.displayString ?? "",
                 saveFolderOptions: ClipboardAndSave.quickSaveFolders(

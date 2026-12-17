@@ -389,14 +389,17 @@ extension HotKeyConflictPopover {
                                                  color: hitOwn ? (hiCol ?? GeekTheme.inkPrimary) : GeekTheme.inkPrimary, truncate: .byTruncatingTail)
                 lbl.toolTip = mainText
                 row.toolTip = L("%@  %@（%@）", entry.combo.displayString, mainText, entry.sourceKind.badgeTitle)
-                GeekTheme.placeCentered(lbl, x: 96, width: W - 186, centerY: rowH * 0.5)
-                row.addSubview(lbl)
 
-                let tag = NSTextField.msnipLabel(hitOwn ? L("冲突中") : entry.sourceKind.badgeTitle,
+                let tagText = hitOwn ? L("冲突中") : entry.sourceKind.badgeTitle
+                let tag = NSTextField.msnipLabel(tagText,
                                                  size: 11.0, weight: (hitOwn || entry.sourceKind == .appConfigLive) ? .semibold : .regular,
                                                  color: hitOwn ? (hiCol ?? GeekTheme.amber) : (entry.sourceKind == .appConfigLive ? GeekTheme.accent : GeekTheme.inkMuted),
                                                  align: .right)
-                GeekTheme.placeCentered(tag, x: W - 84, width: 70, centerY: rowH * 0.5)
+                let tagW = max(70, ceil(tag.fittingSize.width) + 2)
+                let tagX = W - 14 - tagW
+                GeekTheme.placeCentered(lbl, x: 96, width: max(40, tagX - 96 - 8), centerY: rowH * 0.5)
+                row.addSubview(lbl)
+                GeekTheme.placeCentered(tag, x: tagX, width: tagW, centerY: rowH * 0.5)
                 row.addSubview(tag)
                 doc.addSubview(row)
                 y += rowH
